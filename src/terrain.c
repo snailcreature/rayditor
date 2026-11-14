@@ -1,3 +1,5 @@
+#ifndef TERRAIN_C
+#define TERRAIN_C
 #include <raylib.h>
 #include <raymath.h>
 #include <stdio.h>
@@ -293,3 +295,4 @@ int ControlPointArray_Push(ControlPointArray *array, ControlPoint point) {
 
     return 1;
 }
+#endif /* ifndef TERRAIN_C */

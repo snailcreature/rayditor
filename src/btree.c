@@ -1,3 +1,5 @@
+#ifndef BTREE_C
+#define BTREE_C
 #include <raylib.h>
 
 unsigned int max(unsigned int x, unsigned int y) {
@@ -542,3 +544,4 @@ void removeIntBtree(IntBTree *btree, int value) {
 
     swapDeleteBTreeNodeArray(&btree->nodes, zIndex);
 }
+#endif /* ifndef BTREE_C */

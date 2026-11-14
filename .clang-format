@@ -33,7 +33,7 @@ PackArguments:
 PackParameters:
   BinPack: OnePerLine
 
-ReflowComments: Always
+ReflowComments: false
 
 SortIncludes:
   Enabled: true

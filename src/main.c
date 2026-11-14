@@ -6,8 +6,8 @@
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 
-#include "mesh.c"
 #include "spatial_hash.c"
+#include "terrain.c"
 
 enum editor_mode {
     VIEW,
@@ -163,7 +163,7 @@ int main(int argc, char *argv[]) {
                   1.0f,
                   mode == TERRAIN ? DARKGRAY : LIGHTGRAY);
 
-        DrawGrid(128, 0.5f);
+        DrawGrid(64, 1.0f);
 
         if (mode == TERRAIN) {
             Vertex vertex;

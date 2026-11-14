@@ -1,3 +1,5 @@
+#ifndef SPATIAL_HASH_C
+#define SPATIAL_HASH_C
 #include <math.h>
 #include <raylib.h>
 #include <raymath.h>
@@ -31,69 +33,6 @@ void translateBB(BoundingBox *bb, Vector3 translation) {
     bb->max.y += translation.y;
     bb->min.z += translation.z;
     bb->max.z += translation.z;
-}
-
-typedef struct {
-    unsigned int length;
-    unsigned int capacity;
-    int         *elements;
-} GrowableArray_Int;
-
-GrowableArray_Int newGrowableArray_Int() {
-    return (GrowableArray_Int){
-        .length   = 0,
-        .capacity = 8,
-        .elements = (int *)MemAlloc(8 * sizeof(int)),
-    };
-}
-
-void pushGrowableArray_Int(GrowableArray_Int *array, int element) {
-    if (array->length == array->capacity) {
-        array->capacity *= 2;
-        array->elements =
-            (int *)MemRealloc(array->elements, array->capacity * sizeof(int));
-    }
-    array->elements[array->length++] = element;
-}
-
-int popGrowableArray_Int(GrowableArray_Int *array) {
-    if (array->length == 0) {
-        return 0;
-    }
-    array->length--;
-    return array->elements[array->length + 1];
-}
-
-void swapDeleteGrowableArray_Int(GrowableArray_Int *array, unsigned int index) {
-    if (index >= array->length) {
-        return;
-    }
-    int tmp                = array->elements[array->length--];
-    array->elements[index] = tmp;
-}
-
-int getGrowableArray_Int(GrowableArray_Int *array, unsigned int index) {
-    if (index >= array->length) {
-        return 0;
-    }
-
-    return array->elements[index];
-}
-
-void setGrowableArray_Int(GrowableArray_Int *array,
-                          unsigned int       index,
-                          int                value) {
-    if (index >= array->length) {
-        return;
-    }
-
-    array->elements[index] = value;
-}
-
-void freeGrowableArray_Int(GrowableArray_Int *array) {
-    MemFree(array->elements);
-    array->capacity = 0;
-    array->length   = 0;
 }
 
 typedef struct {
@@ -160,32 +99,18 @@ void SpatialHash_insertBB(SpatialHash *hash, BoundingBox box, int value) {
         float y_diff = box.max.y - box.min.y;
         float z_diff = box.max.z - box.min.z;
         SpatialHash_hashInsert(hash, box.min, value);
-        if (x_diff >= SPATIAL_HASH_UNIT) {
-            if (y_diff >= SPATIAL_HASH_UNIT) {
-                SpatialHash_hashInsert(
-                    hash, (Vector3){box.max.x, box.max.y, box.min.z}, value);
-            } else if (z_diff >= SPATIAL_HASH_UNIT) {
-                SpatialHash_hashInsert(
-                    hash, (Vector3){box.max.x, box.min.y, box.max.z}, value);
-            } else {
-                SpatialHash_hashInsert(
-                    hash, (Vector3){box.max.x, box.min.y, box.min.z}, value);
-            }
-        } else {
-            if (y_diff >= SPATIAL_HASH_UNIT) {
-                SpatialHash_hashInsert(
-                    hash, (Vector3){box.min.x, box.max.y, box.min.z}, value);
-                if (z_diff >= SPATIAL_HASH_UNIT) {
-                    SpatialHash_hashInsert(
-                        hash,
-                        (Vector3){box.min.x, box.max.y, box.max.z},
-                        value);
-                }
-            } else {
-                SpatialHash_hashInsert(
-                    hash, (Vector3){box.min.x, box.min.y, box.max.z}, value);
-            }
-        }
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.max.x, box.max.y, box.min.z}, value);
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.max.x, box.min.y, box.max.z}, value);
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.max.x, box.min.y, box.min.z}, value);
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.min.x, box.max.y, box.min.z}, value);
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.min.x, box.max.y, box.max.z}, value);
+        SpatialHash_hashInsert(
+            hash, (Vector3){box.min.x, box.min.y, box.max.z}, value);
         SpatialHash_hashInsert(hash, box.max, value);
         return;
     }
@@ -241,3 +166,4 @@ void freeSpatialHash(SpatialHash *hash) {
     hash->bucket_count = 0;
     hash->live_buckets = 0;
 }
+#endif /* ifndef SPATIAL_HASH_C */
