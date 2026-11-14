@@ -8,19 +8,16 @@
 
 #include "btree.c"
 
-const float   SPATIAL_HASH_UNIT   = 2.0;
 const Vector3 SPATIAL_HASH_OFFSET = {
     0.5,
     0.5,
     0.5,
 };
-const float SPATIAL_HASH_UNIT_MAG =
-    3.0 * (SPATIAL_HASH_UNIT * SPATIAL_HASH_UNIT);
 
-int hashVector3(Vector3 vec) {
-    int x = roundf((vec.x / SPATIAL_HASH_UNIT) + SPATIAL_HASH_OFFSET.x);
-    int y = roundf((vec.y / SPATIAL_HASH_UNIT) + SPATIAL_HASH_OFFSET.y);
-    int z = roundf((vec.z / SPATIAL_HASH_UNIT) + SPATIAL_HASH_OFFSET.z);
+int hashVector3(Vector3 vec, float spacial_unit) {
+    int x = roundf((vec.x / spacial_unit) + SPATIAL_HASH_OFFSET.x);
+    int y = roundf((vec.y / spacial_unit) + SPATIAL_HASH_OFFSET.y);
+    int z = roundf((vec.z / spacial_unit) + SPATIAL_HASH_OFFSET.z);
 
     // 17x + 31y + 127z
     return (x << 4) + x + (y << 5) - y + (z << 7) - z;
@@ -38,11 +35,13 @@ void translateBB(BoundingBox *bb, Vector3 translation) {
 typedef struct {
     unsigned int bucket_count;
     unsigned int live_buckets;
+    float  unit_size;
+    float  unit_mag_sqr;
     int         *sparse;
     IntBTree    *buckets;
 } SpatialHash;
 
-SpatialHash newSpatialHash(unsigned int bucket_count) {
+SpatialHash SpatialHash_new(unsigned int bucket_count, float unit_size) {
     if (bucket_count <= 1) {
         bucket_count++;
     }
@@ -52,6 +51,8 @@ SpatialHash newSpatialHash(unsigned int bucket_count) {
         .live_buckets = 0,
         .sparse       = (int *)MemAlloc(bucket_count * sizeof(int)),
         .buckets      = (IntBTree *)MemAlloc(bucket_count * sizeof(IntBTree)),
+        .unit_size    = unit_size,
+        .unit_mag_sqr = 3.0 * (unit_size * unit_size),
     };
 
     for (int i = 0; i < hash.bucket_count; i++) {
@@ -76,15 +77,15 @@ void SpatialHash_insert(SpatialHash *hash, unsigned int index, int value) {
 }
 
 void SpatialHash_hashInsert(SpatialHash *hash, Vector3 vec, int value) {
-    unsigned int index = hashVector3(vec) % hash->bucket_count;
+    unsigned int index = hashVector3(vec, hash->unit_size) % hash->bucket_count;
     SpatialHash_insert(hash, index, value);
 }
 
 void SpatialHash_insertBB(SpatialHash *hash, BoundingBox box, int value) {
     // If the box is inside a single Spatial Unit,
     // insert it.
-    int minHash = hashVector3(box.min);
-    int maxHash = hashVector3(box.max);
+    int minHash = hashVector3(box.min, hash->unit_size);
+    int maxHash = hashVector3(box.max, hash->unit_size);
     if (minHash == maxHash) {
         SpatialHash_insert(hash, minHash % hash->bucket_count, value);
         return;
@@ -94,10 +95,7 @@ void SpatialHash_insertBB(SpatialHash *hash, BoundingBox box, int value) {
     // but would fit inside one,
     // insert each of its corners
     float bb_mag = Vector3DistanceSqr(box.min, box.max);
-    if (bb_mag < SPATIAL_HASH_UNIT_MAG) {
-        float x_diff = box.max.x - box.min.x;
-        float y_diff = box.max.y - box.min.y;
-        float z_diff = box.max.z - box.min.z;
+    if (bb_mag < hash->unit_mag_sqr) {
         SpatialHash_hashInsert(hash, box.min, value);
         SpatialHash_hashInsert(
             hash, (Vector3){box.max.x, box.max.y, box.min.z}, value);
@@ -152,11 +150,11 @@ IntBTree *SpatialHash_get(SpatialHash *hash, unsigned int index) {
 }
 
 IntBTree *SpatialHash_hashGet(SpatialHash *hash, Vector3 vec) {
-    unsigned int index = hashVector3(vec) % hash->bucket_count;
+    unsigned int index = hashVector3(vec, hash->unit_size) % hash->bucket_count;
     return SpatialHash_get(hash, index);
 }
 
-void freeSpatialHash(SpatialHash *hash) {
+void SpatialHash_free(SpatialHash *hash) {
     for (int i = 0; i < hash->bucket_count; i++) {
         freeIntBTree(&hash->buckets[i]);
     }

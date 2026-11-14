@@ -69,7 +69,7 @@ int main(int argc, char *argv[]) {
     Model       terrainModel = LoadModelFromMesh(terrainMesh);
     BoundingBox terrainBB    = GetMeshBoundingBox(terrainMesh);
 
-    SpatialHash       spacialHash = newSpatialHash(128);
+    SpatialHash       spacialHash = SpatialHash_new(128, 2.0f);
     ControlPointArray controlPoints =
         NewControlPointArray(terrain.vertices.length);
     for (int i = 0; i < terrain.vertices.length; i++) {
@@ -222,7 +222,7 @@ int main(int argc, char *argv[]) {
     }
 
     UnloadModel(terrainModel);
-    freeSpatialHash(&spacialHash);
+    SpatialHash_free(&spacialHash);
 
     CloseWindow();
     return 0;
