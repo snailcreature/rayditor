@@ -35,8 +35,8 @@ void translateBB(BoundingBox *bb, Vector3 translation) {
 typedef struct {
     unsigned int bucket_count;
     unsigned int live_buckets;
-    float  unit_size;
-    float  unit_mag_sqr;
+    float        unit_size;
+    float        unit_mag_sqr;
     int         *sparse;
     IntBTree    *buckets;
 } SpatialHash;

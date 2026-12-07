@@ -17,14 +17,10 @@ enum editor_mode {
 
 char *StringifyEditorMode(enum editor_mode *mode) {
     switch (*mode) {
-    case VIEW:
-        return "View";
-    case TERRAIN:
-        return "Terrain";
-    case PLACE:
-        return "Place";
-    default:
-        return "Default";
+        case VIEW: return "View";
+        case TERRAIN: return "Terrain";
+        case PLACE: return "Place";
+        default: return "Default";
     }
 }
 

@@ -2,6 +2,6 @@ If:
   PathMatch: [src/*.c, src/*.h]
 CompileFlags:
   CompilationDatabase: build/
-  Add: [-xclang, -std=c23]
+  Add: [-xclang, -std=c2x]
 Documentation:
   CommentFormat: Markdown

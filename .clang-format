@@ -4,7 +4,10 @@ IndentWidth: 4
 TabWidth: 4
 ColumnLimit: 80
 AlignArrayOfStructures: Right
-LineEnding: CRLF
+LineEnding: DeriveCRLF
+
+IndentCaseLabels: true
+AllowShortCaseLabelsOnASingleLine: true
 
 AlignConsecutiveAssignments:
   Enabled: true
