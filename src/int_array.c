@@ -1,13 +1,4 @@
-#ifndef INT_ARRAY_C
-#define INT_ARRAY_C
-
-#include <raylib.h>
-
-typedef struct {
-    unsigned int length;
-    unsigned int capacity;
-    int         *elements;
-} GrowableArrayInt;
+#include "int_array.h"
 
 GrowableArrayInt GrowableArrayInt_new() {
     return (GrowableArrayInt){
@@ -65,5 +56,3 @@ void GrowableArrayInt_free(GrowableArrayInt *array) {
     array->capacity = 0;
     array->length   = 0;
 }
-
-#endif /* ifndef INT_ARRAY_C */

@@ -1,14 +1,4 @@
-#include <raylib.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-
-// Copy and adapt as needed
-typedef struct {
-    int  length;
-    int  capacity;
-    int *elements;
-} IntArray;
+#include "helpers.h"
 
 IntArray NewIntArray(int capacity) {
     if (capacity < 1) {
@@ -63,13 +53,8 @@ int IntArray_SwapDelete(IntArray *array, int index) {
     return 1;
 }
 
-typedef struct {
-    char  *chars;
-    size_t length;
-} String;
-
 void PrintChars(String string) {
-    for (int i = 0; i < string.length; i++) {
+    for (size_t i = 0; i < string.length; i++) {
         printf("%c", string.chars[i]);
     }
 }

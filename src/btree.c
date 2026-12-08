@@ -1,5 +1,4 @@
-#ifndef BTREE_C
-#define BTREE_C
+#include "btree.h"
 #include <raylib.h>
 
 unsigned int max(unsigned int x, unsigned int y) {
@@ -7,16 +6,6 @@ unsigned int max(unsigned int x, unsigned int y) {
 }
 
 /// NODE ///
-
-/*
- * A node containing data for the BTree.
- */
-typedef struct {
-    int data;
-    int parentIndex;
-    int leftIndex;
-    int rightIndex;
-} IntBTreeNode;
 
 /*
  * Fallback node for accidental retrievals.
@@ -28,10 +17,6 @@ static IntBTreeNode NIL_NODE = {
     -1,
 };
 
-/*
- * Create a new BTreeNode holding `data`, not connected to any other nodes.
-
- */
 IntBTreeNode newIntBTreeNode(int data) {
     return (IntBTreeNode){
         .data        = data,
@@ -43,21 +28,6 @@ IntBTreeNode newIntBTreeNode(int data) {
 
 /// ARRAY ///
 
-/*
- * Array of BTreeNodes.
- * 
- * Keeps the nodes tightly-packed in memory for
- * efficiency.
- */
-typedef struct {
-    unsigned int  length;
-    unsigned int  capacity;
-    IntBTreeNode *nodes;
-} IntBTreeNodeArray;
-
-/*
- * Create a new array of BTreeNodes
- */
 IntBTreeNodeArray newIntBTreeNodeArray() {
     return (IntBTreeNodeArray){
         .length   = 0,
@@ -66,26 +36,16 @@ IntBTreeNodeArray newIntBTreeNodeArray() {
     };
 }
 
-/*
- * Remove the nodes from an array.
- */
 void clearIntBTreeNodeArray(IntBTreeNodeArray *array) {
     array->length = 0;
 }
 
-/*
- * Free the dynamic memory held by an array, destroying it.
- */
 void freeIntBTreeNodeArray(IntBTreeNodeArray *array) {
     array->length   = 0;
     array->capacity = 0;
     MemFree(array->nodes);
 }
 
-/*
- * Push a node onto the back of the array, resizing its allocated memory if
- * needed.
- */
 void pushIntBTreeNodeArray(IntBTreeNodeArray *array, IntBTreeNode node) {
     if (array->length == array->capacity) {
         array->capacity *= 2;
@@ -97,9 +57,6 @@ void pushIntBTreeNodeArray(IntBTreeNodeArray *array, IntBTreeNode node) {
     array->length++;
 }
 
-/*
- * Set the value of an element in the array.
- */
 void setIntBTreeNodeArray(IntBTreeNodeArray *array,
                           unsigned int       index,
                           IntBTreeNode       node) {
@@ -110,9 +67,6 @@ void setIntBTreeNodeArray(IntBTreeNodeArray *array,
     array->nodes[index] = node;
 }
 
-/*
- * Get a copy of a node in the array.
- */
 IntBTreeNode getIntBTreeNodeArray(IntBTreeNodeArray *array,
                                   unsigned int       index) {
     if (index >= array->length) {
@@ -128,9 +82,6 @@ IntBTreeNode getIntBTreeNodeArray(IntBTreeNodeArray *array,
     return array->nodes[index];
 }
 
-/*
- * Get a reference to a node in the array.
- */
 IntBTreeNode *getRefIntBTreeNodeArray(IntBTreeNodeArray *array,
                                       unsigned int       index) {
     if (index >= array->length) {
@@ -146,20 +97,12 @@ IntBTreeNode *getRefIntBTreeNodeArray(IntBTreeNodeArray *array,
     return &array->nodes[index];
 }
 
-/*
- * Swap the node at `index` with the last node in the array and then drop
- * the
- * last element.
- *
- * Automatically re-connects the swapped node to its
- * parent and children.
- */
 void swapDeleteBTreeNodeArray(IntBTreeNodeArray *array, unsigned int index) {
     if (index >= array->length) {
         return;
     }
 
-    unsigned int endIndex = array->length - 1;
+    int endIndex = array->length - 1;
 
     IntBTreeNode endNode    = getIntBTreeNodeArray(array, endIndex);
     IntBTreeNode deleteNode = getIntBTreeNodeArray(array, index);
@@ -189,19 +132,6 @@ void swapDeleteBTreeNodeArray(IntBTreeNodeArray *array, unsigned int index) {
 
 /// BTREE ///
 
-/*
- * A self balancing BTree set for storing integers.
- */
-typedef struct {
-    unsigned int      depth;
-    unsigned int      splitLength;
-    int               rootIndex;
-    IntBTreeNodeArray nodes;
-} IntBTree;
-
-/*
- * Create a new, empty BTree
- */
 IntBTree newIntBTree() {
     return (IntBTree){
         .depth       = 0,
@@ -211,9 +141,6 @@ IntBTree newIntBTree() {
     };
 }
 
-/*
- * Free the dynamic memory held by the BTree, destroying it.
- */
 void freeIntBTree(IntBTree *btree) {
     btree->splitLength = 0;
     btree->rootIndex   = 0;
@@ -221,27 +148,18 @@ void freeIntBTree(IntBTree *btree) {
     freeIntBTreeNodeArray(&btree->nodes);
 }
 
-/*
- * Clear all nodes from the BTree.
- */
 void resetIntBTree(IntBTree *btree) {
     btree->splitLength = 1;
     btree->rootIndex   = -1;
     clearIntBTreeNodeArray(&btree->nodes);
 }
 
-/*
- * Find the index of the node in `btree->nodes` holding `value`.
- *
- *
- * Returns `-1` if no matching node found.
- */
 int findIntBTree(IntBTree *btree, int value) {
     if (btree->rootIndex == -1) {
         return -1;
     }
 
-    unsigned int  index = btree->rootIndex;
+    int           index = btree->rootIndex;
     IntBTreeNode *node;
 
     do {
@@ -308,7 +226,7 @@ int getNodeDepth(IntBTree *btree, int value) {
 /*
  * Perform a left rotation on node at index `xIndex`.
  */
-void rotateLeftIntBTree(IntBTree *btree, unsigned int xIndex) {
+void rotateLeftIntBTree(IntBTree *btree, int xIndex) {
     IntBTreeNode *xNode, *yNode, *xParentNode;
     xNode      = getRefIntBTreeNodeArray(&btree->nodes, xIndex);
     int yIndex = xNode->rightIndex;
@@ -342,7 +260,7 @@ void rotateLeftIntBTree(IntBTree *btree, unsigned int xIndex) {
 /*
  * Perform a right rotation on node at index `xIndex`.
  */
-void rotateRightIntBtree(IntBTree *btree, unsigned int yIndex) {
+void rotateRightIntBtree(IntBTree *btree, int yIndex) {
     IntBTreeNode *yNode, *xNode, *yParentNode;
     yNode      = getRefIntBTreeNodeArray(&btree->nodes, yIndex);
     int xIndex = yNode->leftIndex;
@@ -389,9 +307,7 @@ int minimumIntBTree(IntBTree *btree, unsigned int index) {
 /*
  * Replace node `u` with node `v`.
  */
-void transplantIntBTree(IntBTree    *btree,
-                        unsigned int uIndex,
-                        unsigned int vIndex) {
+void transplantIntBTree(IntBTree *btree, int uIndex, int vIndex) {
     IntBTreeNode *uNode, *uParent, *vNode, *vParent;
     uNode = getRefIntBTreeNodeArray(&btree->nodes, uIndex);
     vNode = getRefIntBTreeNodeArray(&btree->nodes, vIndex);
@@ -436,7 +352,7 @@ unsigned int getBranchDepth(IntBTree *btree, int index) {
  * the
  * deepest branch at each step.
  */
-void rebalanceIntBTree(IntBTree *btree, unsigned int index) {
+void rebalanceIntBTree(IntBTree *btree, int index) {
     IntBTreeNode *node;
     unsigned int  leftDepth, rightDepth;
     do {
@@ -458,10 +374,6 @@ void rebalanceIntBTree(IntBTree *btree, unsigned int index) {
     } while (index != -1);
 }
 
-/*
- * Insert `data` into the BTree, returning early if it already exists in the
- * set.
- */
 void insertIntBTree(IntBTree *btree, int data) {
     if (btree->rootIndex == -1) {
         btree->rootIndex = btree->nodes.length;
@@ -510,9 +422,6 @@ void insertIntBTree(IntBTree *btree, int data) {
     adjustDepthIntBTree(btree);
 }
 
-/*
- * Remove `value` from the set, if it is in there.
- */
 void removeIntBtree(IntBTree *btree, int value) {
     int zIndex = findIntBTree(btree, value);
     if (zIndex == -1) {
@@ -544,4 +453,3 @@ void removeIntBtree(IntBTree *btree, int value) {
 
     swapDeleteBTreeNodeArray(&btree->nodes, zIndex);
 }
-#endif /* ifndef BTREE_C */

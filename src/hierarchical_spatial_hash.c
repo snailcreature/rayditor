@@ -1,17 +1,5 @@
-#ifndef HIERARCHICAL_SPATIAL_HASH_C
-#define HIERARCHICAL_SPATIAL_HASH_C
-#include "spatial_hash.c"
-#include <raylib.h>
-#include <raymath.h>
-
-#define SUB_HASH_COUNT 8
-const unsigned int HASH_BUCKET_COUNT = 32;
-
-typedef struct HierarchicalSpatialHash {
-    SpatialHash                     spatial_hash;
-    float                           half_unit_mag_sqr;
-    struct HierarchicalSpatialHash *sub_hash;
-} HierarchicalSpatialHash;
+#include "hierarchical_spatial_hash.h"
+#include <stdlib.h>
 
 HierarchicalSpatialHash HierarchicalSpatialHash_new(float unit_size) {
     HierarchicalSpatialHash sub_hash[SUB_HASH_COUNT] = {0};
@@ -89,5 +77,3 @@ void HSH_insertBB(HierarchicalSpatialHash *hsh, BoundingBox box, int value) {
 
     SpatialHash_insertBB(&hsh->spatial_hash, box, value);
 }
-
-#endif /* ifndef HIERARCHICAL_SPATIAL_HASH_C */

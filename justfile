@@ -12,3 +12,8 @@ dev:
 
 format:
     clang-format -i --style=file --verbose ./src/*
+
+clean:
+    make clean
+
+fresh: clean build

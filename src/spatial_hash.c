@@ -1,18 +1,6 @@
-#ifndef SPATIAL_HASH_C
-#define SPATIAL_HASH_C
+#include "spatial_hash.h"
 #include <math.h>
-#include <raylib.h>
-#include <raymath.h>
 #include <stdio.h>
-#include <sys/types.h>
-
-#include "btree.c"
-
-const Vector3 SPATIAL_HASH_OFFSET = {
-    0.5,
-    0.5,
-    0.5,
-};
 
 int hashVector3(Vector3 vec, float spacial_unit) {
     int x = roundf((vec.x / spacial_unit) + SPATIAL_HASH_OFFSET.x);
@@ -23,6 +11,12 @@ int hashVector3(Vector3 vec, float spacial_unit) {
     return (x << 4) + x + (y << 5) - y + (z << 7) - z;
 }
 
+const Vector3 SPATIAL_HASH_OFFSET = {
+    0.5,
+    0.5,
+    0.5,
+};
+
 void translateBB(BoundingBox *bb, Vector3 translation) {
     bb->min.x += translation.x;
     bb->max.x += translation.x;
@@ -31,15 +25,6 @@ void translateBB(BoundingBox *bb, Vector3 translation) {
     bb->min.z += translation.z;
     bb->max.z += translation.z;
 }
-
-typedef struct {
-    unsigned int bucket_count;
-    unsigned int live_buckets;
-    float        unit_size;
-    float        unit_mag_sqr;
-    int         *sparse;
-    IntBTree    *buckets;
-} SpatialHash;
 
 SpatialHash SpatialHash_new(unsigned int bucket_count, float unit_size) {
     if (bucket_count <= 1) {
@@ -55,7 +40,7 @@ SpatialHash SpatialHash_new(unsigned int bucket_count, float unit_size) {
         .unit_mag_sqr = 3.0 * (unit_size * unit_size),
     };
 
-    for (int i = 0; i < hash.bucket_count; i++) {
+    for (unsigned int i = 0; i < hash.bucket_count; i++) {
         hash.sparse[i] = -1;
     }
 
@@ -155,7 +140,7 @@ IntBTree *SpatialHash_hashGet(SpatialHash *hash, Vector3 vec) {
 }
 
 void SpatialHash_free(SpatialHash *hash) {
-    for (int i = 0; i < hash->bucket_count; i++) {
+    for (unsigned int i = 0; i < hash->bucket_count; i++) {
         freeIntBTree(&hash->buckets[i]);
     }
 
@@ -164,4 +149,3 @@ void SpatialHash_free(SpatialHash *hash) {
     hash->bucket_count = 0;
     hash->live_buckets = 0;
 }
-#endif /* ifndef SPATIAL_HASH_C */

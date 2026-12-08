@@ -6,8 +6,8 @@
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 
-#include "spatial_hash.c"
-#include "terrain.c"
+#include "spatial_hash.h"
+#include "terrain.h"
 
 enum editor_mode {
     VIEW,
@@ -27,7 +27,7 @@ char *StringifyEditorMode(enum editor_mode *mode) {
 int screenWidth  = 960;
 int screenHeight = 720;
 
-int main(int argc, char *argv[]) {
+int main() {
     InitWindow(screenWidth, screenHeight, "rayditor");
 
     enum editor_mode mode    = VIEW;
@@ -35,25 +35,25 @@ int main(int argc, char *argv[]) {
 
     Camera camera     = {0};
     camera.position   = (Vector3){10.0f, 10.0f, 10.0f};
-    camera.target     = (Vector3){0.0f};
+    camera.target     = (Vector3){0.0f, 0.0f, 0.0f};
     camera.up         = (Vector3){0.0f, 1.0f, 0.0f};
     camera.fovy       = 45.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
-    Vector3     cubePos  = {0.0f, 0.5f, 0.0f};
-    Vector3     cubeSize = {1.0f, 1.0f, 1.0f};
-    BoundingBox cubeBB   = {
-        (Vector3){
-                  cubePos.x - cubeSize.x / 2,
-                  cubePos.y - cubeSize.y / 2,
-                  cubePos.z - cubeSize.z / 2,
-                  },
-        (Vector3){
-                  cubePos.x + cubeSize.x / 2,
-                  cubePos.y + cubeSize.y / 2,
-                  cubePos.z + cubeSize.z / 2,
-                  }
-    };
+    // Vector3     cubePos  = {0.0f, 0.5f, 0.0f};
+    // Vector3     cubeSize = {1.0f, 1.0f, 1.0f};
+    // BoundingBox cubeBB   = {
+    //     (Vector3){
+    //               cubePos.x - cubeSize.x / 2,
+    //               cubePos.y - cubeSize.y / 2,
+    //               cubePos.z - cubeSize.z / 2,
+    //               },
+    //     (Vector3){
+    //               cubePos.x + cubeSize.x / 2,
+    //               cubePos.y + cubeSize.y / 2,
+    //               cubePos.z + cubeSize.z / 2,
+    //               }
+    // };
     RayCollision cubeHitInfo;
     Color        cursorColour;
 
@@ -135,7 +135,7 @@ int main(int argc, char *argv[]) {
                 IntBTree *nearby =
                     SpatialHash_hashGet(&spacialHash, rayCol.point);
                 RayCollision nearestControl;
-                for (int i = 0; i < nearby->nodes.length; i++) {
+                for (unsigned int i = 0; i < nearby->nodes.length; i++) {
                     ControlPoint controlPoint =
                         controlPoints.elements[nearby->nodes.nodes[i].data];
                     nearestControl =

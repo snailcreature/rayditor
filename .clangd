@@ -1,7 +1,8 @@
 If:
-  PathMatch: [src/*.c, src/*.h]
+  PathMatch: [.*/*.c, .*/*.h]
 CompileFlags:
   CompilationDatabase: build/
-  Add: [-xclang, -std=c2x]
+  Add: [-xc, -std=c2x, -Wall, -Wextra, -Werror, -pedantic]
+  Compiler: gcc
 Documentation:
   CommentFormat: Markdown

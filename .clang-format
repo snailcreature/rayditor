@@ -5,6 +5,7 @@ TabWidth: 4
 ColumnLimit: 80
 AlignArrayOfStructures: Right
 LineEnding: DeriveCRLF
+# LineEnding: LF
 
 IndentCaseLabels: true
 AllowShortCaseLabelsOnASingleLine: true
